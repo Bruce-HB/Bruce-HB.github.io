@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 生意助手</title>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f5f7f4;
+  --panel: #ffffff;
+  --ink: #1e2520;
+  --muted: #66706a;
+  --line: #dce3dd;
+  --green: #236c51;
+  --green-dark: #174936;
+  --yellow: #f1c84b;
+  --blue: #315f8c;
+  --red: #b54848;
+  --shadow: 0 18px 50px rgba(29, 45, 34, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px 22px;
+  background: #20352c;
+  color: #f8fbf7;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: #1d2b21;
+  font-weight: 800;
+}
+
+.brand h1,
+.brand p,
+.today-panel p {
+  margin: 0;
+}
+
+.brand h1 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.brand p,
+.today-panel p {
+  color: rgba(248, 251, 247, 0.72);
+}
+
+.nav-tabs {
+  display: grid;
+  gap: 8px;
+}
+
+.tab-button {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fbf7;
+  text-align: left;
+}
+
+.tab-button.active,
+.tab-button:hover {
+  background: #f8fbf7;
+  color: #20352c;
+}
+
+.today-panel {
+  margin-top: auto;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.today-panel span {
+  display: block;
+  color: rgba(248, 251, 247, 0.72);
+  font-size: 13px;
+}
+
+.today-panel strong {
+  display: block;
+  margin: 8px 0;
+  font-size: 20px;
+}
+
+.workspace {
+  min-width: 0;
+  padding: 28px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.topbar h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.lead-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.control-panel,
+.result-panel,
+.settings-panel,
+.table-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.control-panel,
+.settings-panel {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 18px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  background: #fbfcfb;
+  color: var(--ink);
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(35, 108, 81, 0.13);
+}
+
+.primary-button,
+.ghost-button,
+.copy-button,
+.danger-button {
+  min-height: 42px;
+  border-radius: 8px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  font-weight: 800;
+}
+
+.primary-button {
+  background: var(--green);
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: var(--green-dark);
+}
+
+.ghost-button,
+.copy-button {
+  background: #ffffff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.danger-button {
+  background: #fff7f7;
+  border-color: #f0caca;
+  color: var(--red);
+}
+
+.result-panel {
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.result-header,
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.result-header h3,
+.table-toolbar h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.output-list {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+
+.empty-state {
+  color: var(--muted);
+}
+
+.copy-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: #fbfcfb;
+}
+
+.copy-card h4 {
+  margin: 0 0 8px;
+  color: var(--blue);
+  font-size: 15px;
+}
+
+.copy-card p {
+  margin: 0;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.settings-panel {
+  max-width: 760px;
+}
+
+.table-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+th,
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 14px;
+}
+
+th {
+  color: var(--muted);
+  background: #fbfcfb;
+  font-weight: 800;
+}
+
+.row-action {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--red);
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  transform: translateY(18px);
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: #20352c;
+  color: #ffffff;
+  box-shadow: var(--shadow);
+  transition: 0.2s ease;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (max-width: 980px) {
+  .app-shell,
+  .tool-grid,
+  .lead-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    min-height: auto;
+  }
+
+  .nav-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .today-panel {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .workspace,
+  .sidebar {
+    padding: 18px;
+  }
+
+  .topbar,
+  .result-header,
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .topbar button,
+  .result-header button,
+  .toolbar-actions,
+  .toolbar-actions button {
+    width: 100%;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <h1>生意助手</h1>
+            <p>文案、回复、客户表</p>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="功能导航">
+          <button class="tab-button active" data-tab="content">每日文案</button>
+          <button class="tab-button" data-tab="reply">客户回复</button>
+          <button class="tab-button" data-tab="leads">客户表</button>
+          <button class="tab-button" data-tab="settings">店铺资料</button>
+        </nav>
+
+        <section class="today-panel">
+          <span>今天</span>
+          <strong id="todayText"></strong>
+          <p id="todayTip"></p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">给小老板用的 AI 工作台</p>
+            <h2 id="pageTitle">每日文案</h2>
+          </div>
+          <button class="ghost-button" id="saveAllBtn">保存当前资料</button>
+        </header>
+
+        <section class="tab-panel active" id="content">
+          <div class="tool-grid">
+            <form class="control-panel" id="contentForm">
+              <label>
+                行业/店铺类型
+                <input name="industry" placeholder="例如：美容院、餐饮店、教培机构" />
+              </label>
+              <label>
+                主推项目/产品
+                <input name="product" placeholder="例如：补水护理、午市套餐、英语试听课" />
+              </label>
+              <label>
+                目标顾客
+                <input name="audience" placeholder="例如：25-40 岁女性、附近上班族、家长" />
+              </label>
+              <label>
+                今日重点
+                <select name="goal">
+                  <option value="预约到店">预约到店</option>
+                  <option value="引导咨询">引导咨询</option>
+                  <option value="老客复购">老客复购</option>
+                  <option value="新品介绍">新品介绍</option>
+                  <option value="限时活动">限时活动</option>
+                </select>
+              </label>
+              <label>
+                内容角度
+                <select name="angle">
+                  <option value="自动判断">自动判断</option>
+                  <option value="真实体验">真实体验</option>
+                  <option value="避坑提醒">避坑提醒</option>
+                  <option value="朋友安利">朋友安利</option>
+                  <option value="前后对比">前后对比</option>
+                  <option value="清单攻略">清单攻略</option>
+                </select>
+              </label>
+              <label>
+                平台风格
+                <select name="platformStyle">
+                  <option value="小红书种草">小红书种草</option>
+                  <option value="朋友圈日常">朋友圈日常</option>
+                  <option value="老板真心话">老板真心话</option>
+                  <option value="年轻人轻松感">年轻人轻松感</option>
+                </select>
+              </label>
+              <label>
+                活动/优惠
+                <input name="offer" placeholder="例如：今天预约送体验装、前 20 名立减 50" />
+              </label>
+              <label>
+                语气
+                <select name="tone">
+                  <option value="自然亲切">自然亲切</option>
+                  <option value="专业可信">专业可信</option>
+                  <option value="轻松活泼">轻松活泼</option>
+                  <option value="高端克制">高端克制</option>
+                </select>
+              </label>
+              <button type="submit" class="primary-button">生成今日内容</button>
+            </form>
+
+            <section class="result-panel">
+              <div class="result-header">
+                <h3>今天可发内容</h3>
+                <button class="copy-button" data-copy-target="contentOutput">复制全部</button>
+              </div>
+              <div id="contentOutput" class="output-list empty-state">填好左边信息后，点击生成。</div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="reply">
+          <div class="tool-grid">
+            <form class="control-panel" id="replyForm">
+              <label>
+                客户问题
+                <textarea name="question" rows="4" placeholder="例如：这个项目多少钱？有没有效果？几点能约？"></textarea>
+              </label>
+              <label>
+                客户类型
+                <select name="customerType">
+                  <option value="第一次咨询的新客户">第一次咨询的新客户</option>
+                  <option value="犹豫不决的客户">犹豫不决的客户</option>
+                  <option value="老客户">老客户</option>
+                  <option value="价格敏感的客户">价格敏感的客户</option>
+                  <option value="准备下单的客户">准备下单的客户</option>
+                </select>
+              </label>
+              <label>
+                回复目的
+                <select name="replyGoal">
+                  <option value="引导预约">引导预约</option>
+                  <option value="解释价值">解释价值</option>
+                  <option value="化解顾虑">化解顾虑</option>
+                  <option value="促进成交">促进成交</option>
+                  <option value="售后安抚">售后安抚</option>
+                </select>
+              </label>
+              <button type="submit" class="primary-button">生成回复话术</button>
+            </form>
+
+            <section class="result-panel">
+              <div class="result-header">
+                <h3>快速回复</h3>
+                <button class="copy-button" data-copy-target="replyOutput">复制全部</button>
+              </div>
+              <div id="replyOutput" class="output-list empty-state">输入客户问题后，点击生成。</div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="leads">
+          <div class="lead-layout">
+            <form class="control-panel" id="leadForm">
+              <label>
+                客户姓名
+                <input name="name" placeholder="例如：王女士" />
+              </label>
+              <label>
+                联系方式
+                <input name="contact" placeholder="手机号/微信号" />
+              </label>
+              <label>
+                咨询内容
+                <input name="need" placeholder="例如：想了解补水护理价格" />
+              </label>
+              <label>
+                意向程度
+                <select name="level">
+                  <option value="高">高</option>
+                  <option value="中">中</option>
+                  <option value="低">低</option>
+                  <option value="待判断">待判断</option>
+                </select>
+              </label>
+              <label>
+                下一步跟进
+                <input name="nextStep" placeholder="例如：今晚 8 点提醒预约" />
+              </label>
+              <button type="submit" class="primary-button">加入客户表</button>
+            </form>
+
+            <section class="table-panel">
+              <div class="table-toolbar">
+                <h3>客户线索</h3>
+                <div class="toolbar-actions">
+                  <button class="ghost-button" id="exportCsvBtn">导出表格</button>
+                  <button class="danger-button" id="clearLeadsBtn">清空客户表</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>日期</th>
+                      <th>姓名</th>
+                      <th>联系方式</th>
+                      <th>咨询内容</th>
+                      <th>意向</th>
+                      <th>下一步</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leadRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="settings">
+          <form class="settings-panel" id="settingsForm">
+            <label>
+              店铺名称
+              <input name="shopName" placeholder="例如：花间美容皮肤管理" />
+            </label>
+            <label>
+              地址/服务范围
+              <input name="location" placeholder="例如：杭州滨江/全国线上服务" />
+            </label>
+            <label>
+              核心卖点
+              <textarea name="sellingPoints" rows="4" placeholder="例如：服务细致、价格透明、老客复购高、预约制不排队"></textarea>
+            </label>
+            <label>
+              常用联系方式
+              <input name="defaultContact" placeholder="例如：微信 han_ai_001" />
+            </label>
+            <button type="submit" class="primary-button">保存店铺资料</button>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+const stateKey = "han_ai_business_assistant_v1";
+
+const defaultState = {
+  settings: {
+    shopName: "",
+    location: "",
+    sellingPoints: "",
+    defaultContact: "",
+  },
+  leads: [],
+};
+
+let appState = loadState();
+
+const $ = (selector) => document.querySelector(selector);
+const $ = (selector) => Array.from(document.querySelectorAll(selector));
+
+function loadState() {
+  try {
+    return { ...defaultState, ...JSON.parse(localStorage.getItem(stateKey)) };
+  } catch {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function saveState() {
+  localStorage.setItem(stateKey, JSON.stringify(appState));
+  showToast("已保存");
+}
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 1800);
+}
+
+function getFormData(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+function fillForm(form, values) {
+  Object.entries(values).forEach(([name, value]) => {
+    const field = form.elements[name];
+    if (field) field.value = value || "";
+  });
+}
+
+function todayLabel() {
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    weekday: "long",
+  }).format(new Date());
+}
+
+function pickDailyTip() {
+  const tips = [
+    "今天适合发一个真实案例，再加一句预约提醒。",
+    "今天可以把客户常问问题整理成一条内容。",
+    "今天适合做老客唤醒，语气自然一点就好。",
+    "今天可以发一条对比型内容：做之前和做之后。",
+    "今天适合强调名额、时间或到店体验。",
+    "今天可以把老板自己的专业判断写出来。",
+    "今天适合发一条轻促销，不要堆太多优惠。",
+  ];
+  return tips[new Date().getDay()];
+}
+
+function required(value, fallback) {
+  const cleaned = String(value || "").trim();
+  return cleaned || fallback;
+}
+
+function renderCards(target, cards) {
+  target.classList.remove("empty-state");
+  target.innerHTML = cards
+    .map(
+      (card) => `
+        <article class="copy-card">
+          <h4>${escapeHtml(card.title)}</h4>
+          <p>${escapeHtml(card.body)}</p>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function makeContent(formData) {
+  const context = buildContentContext(formData);
+  const strategy = chooseStrategy(context);
+  const titleSet = makeTitleSet(context, strategy);
+  const xhsBody = makeXhsBody(context, strategy);
+  const moments = makeMomentsPosts(context, strategy);
+
+  return [
+    {
+      title: "内容策略",
+      body: `今天建议走「${strategy.name}」。\n\n为什么：${strategy.reason}\n\n表达原则：先说生活场景，再说判断标准，最后轻轻引导。避免一上来报店名、报项目、报优惠。`,
+    },
+    {
+      title: "小红书标题 8 条",
+      body: titleSet.join("\n"),
+    },
+    {
+      title: "小红书正文：真实种草版",
+      body: xhsBody,
+    },
+    {
+      title: "朋友圈 2 条：不硬广版",
+      body: moments.join("\n\n---\n\n"),
+    },
+    {
+      title: "发给 ChatGPT 精修的提示词",
+      body: `请你扮演一位懂小红书和朋友圈转化的内容策划。不要把我提供的信息生硬塞进文案，要先判断用户真实痛点，再用年轻人更愿意看的表达重写。要求：真实、克制、有生活场景、有具体判断标准、弱化广告味、不要夸张承诺。行业：${context.industry}。产品/服务：${context.product}。目标人群：${context.audience}。内容目标：${context.goal}。内容角度：${context.angle}。平台风格：${context.platformStyle}。卖点素材：${context.sellingPoints}。活动素材：${context.offer}。请输出 5 个标题、1 篇小红书正文、2 条朋友圈文案。`,
+    },
+  ];
+}
+
+function buildContentContext(formData) {
+  return {
+    shopName: required(appState.settings.shopName, "这家店"),
+    location: required(appState.settings.location, "附近"),
+    sellingPoints: required(appState.settings.sellingPoints, "体验舒服、沟通清楚、价格透明"),
+    defaultContact: required(appState.settings.defaultContact, "想了解可以私信我"),
+    industry: required(formData.industry, "本地生活店"),
+    product: required(formData.product, "这项服务"),
+    audience: required(formData.audience, "最近有这个需求的人"),
+    goal: required(formData.goal, "引导咨询"),
+    offer: required(formData.offer, "今天有一个小福利"),
+    tone: required(formData.tone, "自然亲切"),
+    angle: required(formData.angle, "自动判断"),
+    platformStyle: required(formData.platformStyle, "小红书种草"),
+  };
+}
+
+function chooseStrategy(context) {
+  const angleMap = {
+    真实体验: {
+      name: "真实体验感",
+      reason: "年轻用户更相信具体感受，不太相信口号。用一个生活片段开头，会比直接介绍项目更像真人分享。",
+      hook: "最近才发现，有些钱不是花得多才有效，而是要花得明白。",
+      proof: "重点不在于把话说满，而是先看需求、再给建议，过程清楚会让人安心很多。",
+    },
+    避坑提醒: {
+      name: "避坑提醒",
+      reason: "避坑内容天然有信息差，用户更容易点开，也更容易收藏。",
+      hook: "先别急着下单，真的有几个点要先问清楚。",
+      proof: "把价格、流程、适合人群问明白，比被一句优惠带着走更重要。",
+    },
+    朋友安利: {
+      name: "朋友安利感",
+      reason: "朋友式表达降低戒备心，适合朋友圈和私域转化。",
+      hook: "如果你最近也在纠结这个，可以先把这条存一下。",
+      proof: "好的体验通常不是多会推销，而是对方愿意认真听你说完。",
+    },
+    前后对比: {
+      name: "前后对比",
+      reason: "对比能让价值更具体，但要克制，别写成夸张承诺。",
+      hook: "变化不是一下子惊天动地，但舒服感会很明显。",
+      proof: "真正值得复购的点，往往是过程舒服、沟通顺、结果符合预期。",
+    },
+    清单攻略: {
+      name: "清单攻略",
+      reason: "清单内容好读、好收藏，适合小红书，也适合教育客户。",
+      hook: "第一次了解这类服务，建议先看这 4 个点。",
+      proof: "能把这些问题讲清楚的店，通常更值得继续聊。",
+    },
+  };
+
+  if (context.angle !== "自动判断" && angleMap[context.angle]) {
+    return angleMap[context.angle];
+  }
+
+  if (context.goal.includes("限时") || context.offer.includes("前") || context.offer.includes("送")) {
+    return angleMap.避坑提醒;
+  }
+  if (context.goal.includes("复购")) {
+    return angleMap.朋友安利;
+  }
+  if (context.goal.includes("新品")) {
+    return angleMap.清单攻略;
+  }
+  return angleMap.真实体验;
+}
+
+function makeTitleSet(context, strategy) {
+  const productLabel = softenProduct(context.product);
+  const audienceLabel = softenAudience(context.audience);
+  return [
+    `别急着买，先搞懂${productLabel}适不适合你`,
+    `${audienceLabel}最近问得最多的 5 个问题`,
+    `我发现很多人选${productLabel}，第一步就错了`,
+    `不是贵才好，${productLabel}关键看这几点`,
+    `第一次了解${productLabel}，建议先收藏这篇`,
+    `说点实在的：${productLabel}到底值不值得试`,
+    `朋友问我${productLabel}怎么选，我一般先问这 3 句`,
+    `${strategy.name}版：把${productLabel}讲明白`,
+  ];
+}
+
+function makeXhsBody(context, strategy) {
+  const productLabel = softenProduct(context.product);
+  const audienceLabel = softenAudience(context.audience);
+  const scene = makeScene(context);
+  const checkpoints = makeCheckpoints(context);
+  const styleLine = makeStyleLine(context);
+  const tags = makeTags(context.industry, productLabel, audienceLabel);
+
+  return `${strategy.hook}
+
+${scene}
+
+如果你也是${audienceLabel}，先别急着被“优惠”“爆款”“今天必做”带着走。更建议你先看这几个点：
+
+${checkpoints}
+
+我会比较喜欢那种先问情况、再给建议的沟通方式。因为很多时候，真正影响体验的不是项目名字，而是对方有没有把你的需求听明白。
+
+${styleLine}
+
+如果只是想先了解，也不用有压力。可以先问清楚价格、流程、适不适合自己，再决定要不要约。
+
+${context.offer ? `今天的小提醒：${softenOffer(context.offer)}。` : ""}
+
+${context.defaultContact}
+
+${tags}`;
+}
+
+function makeMomentsPosts(context, strategy) {
+  const productLabel = softenProduct(context.product);
+  const audienceLabel = softenAudience(context.audience);
+  const contact = context.defaultContact;
+
+  return [
+    `最近发现，很多人不是不想试${productLabel}，是不知道怎么判断适不适合自己。\n\n我一般会建议先把需求说清楚，再看流程和价格。别被一句“很划算”直接带走，适合自己才是真的值。\n\n${audienceLabel}如果刚好有这个需求，可以先来问问，不用急着定。${contact}`,
+    `今天想说句实在的：好的服务不是把效果说得很满，而是能把过程、费用、注意事项讲清楚。\n\n${productLabel}这类东西尤其是这样。先了解，再决定，心里会踏实很多。\n\n${strategy.proof}\n\n${contact}`,
+  ];
+}
+
+function softenProduct(product) {
+  return String(product).replace(/项目|产品|服务/g, "").trim() || "这件事";
+}
+
+function softenAudience(audience) {
+  const text = String(audience).trim();
+  if (!text) return "正在考虑的人";
+  if (/熬夜|疲惫|状态|皮肤|脸/.test(text)) return "经常熬夜、状态容易波动的人";
+  if (/上班|通勤|白领|打工/.test(text)) return "平时很忙、想省心做决定的人";
+  if (/家长|孩子|学生|学习/.test(text)) return "正在帮孩子认真做选择的家长";
+  if (/情侣|约会|朋友|聚会/.test(text)) return "想找个不踩雷去处的人";
+  if (/宝妈|妈妈|产后/.test(text)) return "时间被切得很碎、但也想照顾自己的人";
+  return text
+    .replace(/\d+\s*[-到至~]\s*\d+\s*岁?/g, "")
+    .replace(/目标顾客|客户|用户/g, "朋友")
+    .replace(/有需要的朋友/g, "正在考虑的人")
+    .trim() || "正在考虑的人";
+}
+
+function softenOffer(offer) {
+  return String(offer)
+    .replace(/限时抢购/g, "近期有活动")
+    .replace(/立减/g, "可以少一些预算")
+    .replace(/前\s*(\d+)\s*名/g, "少量名额")
+    .trim();
+}
+
+function makeScene(context) {
+  const industry = context.industry;
+  if (industry.includes("美") || industry.includes("皮肤") || industry.includes("护理")) {
+    return "有时候不是状态突然变差，而是忙久了、熬夜多了，自己照镜子会觉得哪里都差一点。这个时候最怕的不是不做护理，而是随便选。";
+  }
+  if (industry.includes("餐") || industry.includes("咖啡") || industry.includes("茶") || industry.includes("吃")) {
+    return "现在大家选店真的越来越挑：不只是看便不便宜，还会看值不值得专门跑一趟、适不适合拍照、会不会踩雷。";
+  }
+  if (industry.includes("教") || industry.includes("课") || industry.includes("培训")) {
+    return "选课程这件事，最怕的不是晚一点开始，而是一开始就选错节奏。适不适合孩子/自己，比听起来多厉害更重要。";
+  }
+  if (industry.includes("健身") || industry.includes("瑜伽") || industry.includes("运动")) {
+    return "很多人不是没动力开始，而是怕坚持不下去、怕动作不标准、怕花了钱最后还是靠意志力硬撑。";
+  }
+  return "现在大家做消费决定都更谨慎了：不想被硬推，也不想只听好听的话，更想先知道这件事到底适不适合自己。";
+}
+
+function makeCheckpoints(context) {
+  const trustLine = makeTrustLine(context.sellingPoints);
+  const base = [
+    `1. 先问清楚：${softenProduct(context.product)}解决的是哪类问题，不适合哪类人？`,
+    "2. 看流程：有没有先了解情况，而不是一上来就推荐最贵的。",
+    `3. 看沟通：${trustLine}`,
+    "4. 看边界：有没有夸张承诺，越说得太满越要谨慎。",
+  ];
+
+  if (context.goal.includes("预约")) {
+    base.push("5. 真想约的话，先问可选时间和准备事项，别临时赶得很仓促。");
+  } else if (context.goal.includes("复购")) {
+    base.push("5. 老客复购更要看稳定性：每次体验是不是都差不多舒服。");
+  } else {
+    base.push("5. 先收藏对比，不用为了一个活动立刻做决定。");
+  }
+
+  return base.join("\n");
+}
+
+function makeTrustLine(sellingPoints) {
+  const text = String(sellingPoints || "");
+  const points = [];
+  if (/先|状态|情况|需求|检测|评估/.test(text)) points.push("是不是愿意先了解你的情况");
+  if (/透明|价格|费用|明码/.test(text)) points.push("费用是不是讲得清楚");
+  if (/预约|不排队|时间/.test(text)) points.push("时间安排是不是舒服");
+  if (/细致|耐心|沟通|服务/.test(text)) points.push("沟通是不是有耐心");
+  if (/复购|老客|稳定/.test(text)) points.push("体验是不是稳定");
+  if (!points.length) return "对方能不能把流程、费用和注意事项说清楚。";
+  return `${points.slice(0, 3).join("、")}。`;
+}
+
+function makeStyleLine(context) {
+  const style = context.platformStyle;
+  if (style.includes("朋友圈")) {
+    return "如果发朋友圈，可以写得更像日常提醒，不用写太满，留一点聊天空间反而更自然。";
+  }
+  if (style.includes("老板")) {
+    return "如果用老板口吻，可以多说判断标准，少说漂亮话，这样更容易建立信任。";
+  }
+  if (style.includes("年轻")) {
+    return "年轻人更吃“真实、有边界、不装”的表达，别急着证明自己多厉害，先把选择逻辑讲明白。";
+  }
+  return "小红书更适合写成可收藏的经验贴，少一点广告句，多一点判断方法。";
+}
+
+function makeTags(industry, product, audience) {
+  return [
+    `#${industry}`,
+    `#${product}`,
+    `#${audience}`,
+    "#本地生活",
+    "#真实分享",
+  ]
+    .map((tag) => tag.replace(/\s+/g, ""))
+    .join(" ");
+}
+
+function makeReply(formData) {
+  const shopName = required(appState.settings.shopName, "我们店");
+  const sellingPoints = required(appState.settings.sellingPoints, "服务认真、价格透明、会按你的情况给建议");
+  const defaultContact = required(appState.settings.defaultContact, "可以直接私信我");
+  const question = required(formData.question, "客户咨询的问题");
+  const customerType = required(formData.customerType, "第一次咨询的新客户");
+  const replyGoal = required(formData.replyGoal, "引导预约");
+
+  return [
+    {
+      title: "温和版",
+      body: `您好，这个问题我先简单跟您说一下：${question}\n\n每个人情况不太一样，所以我建议先了解一下您的具体需求，再给您更准确的建议。${shopName}这边主打${sellingPoints}，不会让您盲目选择。\n\n您方便的话，可以把大概情况发我，我帮您先判断一下。${defaultContact}`,
+    },
+    {
+      title: "成交引导版",
+      body: `可以的，这个很多客户都会问。针对${customerType}，我一般建议先确认需求，再看是否适合安排体验。\n\n如果您的目标是${replyGoal}，我可以先帮您看一下适不适合，再给您一个清楚的方案和价格。今天如果确定时间，也可以优先帮您留位。`,
+    },
+    {
+      title: "化解顾虑版",
+      body: `您这个顾虑很正常，第一次了解都会担心效果、价格或者是否适合自己。\n\n我们这边不会直接让您下单，会先根据您的情况做判断，把流程、费用、注意事项说清楚。您觉得合适再决定，这样比较安心。`,
+    },
+    {
+      title: "跟进提醒版",
+      body: `您好，我刚刚看了您的咨询，怕您忙忘了，所以再提醒一下。\n\n如果您还想了解，我可以继续帮您把价格、流程和适合程度说清楚；如果您近期想安排，也可以告诉我大概时间，我帮您看看有没有合适位置。`,
+    },
+    {
+      title: "发给 ChatGPT 精修的提示词",
+      body: `请你扮演一位懂销售但不油腻的客服。客户问题是：${question}。客户类型是：${customerType}。回复目标是：${replyGoal}。请生成 3 条微信回复，要求自然、简短、可信，不要夸大承诺，并引导客户继续沟通。`,
+    },
+  ];
+}
+
+function renderLeads() {
+  const rows = $("#leadRows");
+  if (!appState.leads.length) {
+    rows.innerHTML = `<tr><td colspan="7">还没有客户，添加后会显示在这里。</td></tr>`;
+    return;
+  }
+
+  rows.innerHTML = appState.leads
+    .map(
+      (lead) => `
+        <tr>
+          <td>${escapeHtml(lead.date)}</td>
+          <td>${escapeHtml(lead.name)}</td>
+          <td>${escapeHtml(lead.contact)}</td>
+          <td>${escapeHtml(lead.need)}</td>
+          <td>${escapeHtml(lead.level)}</td>
+          <td>${escapeHtml(lead.nextStep)}</td>
+          <td><button class="row-action" data-delete-lead="${lead.id}">删除</button></td>
+        </tr>
+      `
+    )
+    .join("");
+}
+
+function exportCsv() {
+  if (!appState.leads.length) {
+    showToast("客户表还是空的");
+    return;
+  }
+
+  const header = ["日期", "姓名", "联系方式", "咨询内容", "意向程度", "下一步跟进"];
+  const rows = appState.leads.map((lead) => [
+    lead.date,
+    lead.name,
+    lead.contact,
+    lead.need,
+    lead.level,
+    lead.nextStep,
+  ]);
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `客户线索_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  showToast("已导出客户表");
+}
+
+function csvCell(value) {
+  return `"${String(value || "").replaceAll('"', '""')}"`;
+}
+
+function copyTextFrom(targetId) {
+  const target = document.getElementById(targetId);
+  const text = target.innerText.trim();
+  if (!text || target.classList.contains("empty-state")) {
+    showToast("还没有内容可复制");
+    return;
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast("已复制"));
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+  showToast("已复制");
+}
+
+function setupTabs() {
+  const titles = {
+    content: "每日文案",
+    reply: "客户回复",
+    leads: "客户表",
+    settings: "店铺资料",
+  };
+
+  $(".tab-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      $(".tab-button").forEach((item) => item.classList.remove("active"));
+      $(".tab-panel").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      document.getElementById(button.dataset.tab).classList.add("active");
+      $("#pageTitle").textContent = titles[button.dataset.tab];
+    });
+  });
+}
+
+function setupForms() {
+  fillForm($("#settingsForm"), appState.settings);
+
+  $("#settingsForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    appState.settings = getFormData(event.currentTarget);
+    saveState();
+  });
+
+  $("#contentForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderCards($("#contentOutput"), makeContent(getFormData(event.currentTarget)));
+  });
+
+  $("#replyForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderCards($("#replyOutput"), makeReply(getFormData(event.currentTarget)));
+  });
+
+  $("#leadForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = getFormData(event.currentTarget);
+    appState.leads.unshift({
+      id: crypto.randomUUID(),
+      date: new Date().toISOString().slice(0, 10),
+      name: required(data.name, "未填写"),
+      contact: required(data.contact, "未填写"),
+      need: required(data.need, "未填写"),
+      level: required(data.level, "待判断"),
+      nextStep: required(data.nextStep, "待跟进"),
+    });
+    event.currentTarget.reset();
+    localStorage.setItem(stateKey, JSON.stringify(appState));
+    renderLeads();
+    showToast("已加入客户表");
+  });
+}
+
+function setupActions() {
+  $("#saveAllBtn").addEventListener("click", () => {
+    appState.settings = getFormData($("#settingsForm"));
+    saveState();
+  });
+
+  $(".copy-button").forEach((button) => {
+    button.addEventListener("click", () => copyTextFrom(button.dataset.copyTarget));
+  });
+
+  $("#exportCsvBtn").addEventListener("click", exportCsv);
+
+  $("#clearLeadsBtn").addEventListener("click", () => {
+    const ok = window.confirm("确定清空客户表吗？这个动作不能撤回。");
+    if (!ok) return;
+    appState.leads = [];
+    localStorage.setItem(stateKey, JSON.stringify(appState));
+    renderLeads();
+    showToast("客户表已清空");
+  });
+
+  $("#leadRows").addEventListener("click", (event) => {
+    const deleteButton = event.target.closest("[data-delete-lead]");
+    if (!deleteButton) return;
+    appState.leads = appState.leads.filter((lead) => lead.id !== deleteButton.dataset.deleteLead);
+    localStorage.setItem(stateKey, JSON.stringify(appState));
+    renderLeads();
+    showToast("已删除这条客户");
+  });
+}
+
+function init() {
+  $("#todayText").textContent = todayLabel();
+  $("#todayTip").textContent = pickDailyTip();
+  setupTabs();
+  setupForms();
+  setupActions();
+  renderLeads();
+}
+
+init();
+
+</script>
+  </body>
+</html>
