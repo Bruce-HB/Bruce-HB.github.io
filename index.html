@@ -1122,10 +1122,10 @@ function setupTabs() {
     settings: "店铺资料",
   };
 
-  $(".tab-button").forEach((button) => {
+  $$(".tab-button").forEach((button) => {
     button.addEventListener("click", () => {
-      $(".tab-button").forEach((item) => item.classList.remove("active"));
-      $(".tab-panel").forEach((item) => item.classList.remove("active"));
+      $$(".tab-button").forEach((item) => item.classList.remove("active"));
+      $$(".tab-panel").forEach((item) => item.classList.remove("active"));
       button.classList.add("active");
       document.getElementById(button.dataset.tab).classList.add("active");
       $("#pageTitle").textContent = titles[button.dataset.tab];
@@ -1177,7 +1177,7 @@ function setupActions() {
     saveState();
   });
 
-  $(".copy-button").forEach((button) => {
+  $$(".copy-button").forEach((button) => {
     button.addEventListener("click", () => copyTextFrom(button.dataset.copyTarget));
   });
 
